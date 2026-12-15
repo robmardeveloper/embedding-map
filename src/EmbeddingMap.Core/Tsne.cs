@@ -13,12 +13,15 @@ public static class Tsne
 {
     private const int ExaggerationIterations = 250;
     private const double Exaggeration = 12;
-    private const double LearningRate = 100;
 
     /// <param name="vectors">The embeddings, all the same length.</param>
     /// <param name="perplexity">Roughly how many neighbours each text pays attention to. Must be below the number of texts.</param>
     /// <param name="iterations">Gradient descent steps.</param>
-    public static IReadOnlyList<Point2D> To2D(IReadOnlyList<float[]> vectors, double perplexity = 10, int iterations = 1000)
+    /// <param name="learningRate">
+    /// The size of each step. Small sets need small steps: with 64 texts a step of 100 sent some points far off the map.
+    /// </param>
+    public static IReadOnlyList<Point2D> To2D(
+        IReadOnlyList<float[]> vectors, double perplexity = 10, int iterations = 3000, double learningRate = 20)
     {
         var n = vectors.Count;
         if (n < 3)
@@ -85,7 +88,7 @@ public static class Tsne
                     gains[i, d] = Math.Sign(gradient[i, d]) != Math.Sign(update[i, d])
                         ? gains[i, d] + 0.2
                         : Math.Max(gains[i, d] * 0.8, 0.01);
-                    update[i, d] = (momentum * update[i, d]) - (LearningRate * gains[i, d] * gradient[i, d]);
+                    update[i, d] = (momentum * update[i, d]) - (learningRate * gains[i, d] * gradient[i, d]);
                     y[i, d] += update[i, d];
                 }
             }

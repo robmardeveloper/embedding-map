@@ -72,17 +72,18 @@ Some decisions worth explaining:
   | Set | PCA | t-SNE |
   |---|---|---|
   | Mixed topics | 42% | 60% |
-  | Booking site messages | 32% | 47% |
-  | .NET and programming | 26% | 47% |
-  | Spanish and English | 23% | 29% |
+  | Booking site messages | 32% | 54% |
+  | .NET and programming | 26% | 49% |
+  | Spanish and English | 23% | 49% |
 
   The page shows this figure for the set on screen. With t-SNE only the neighbourhoods mean something: the distance
   between two groups and the size of a group do not.
 - **Each result is placed among all the pairs of the set.** A raw 0.90 says little when almost every score falls
   between 0.7 and 0.95. So each result shows its rank and "Top N%": the share of all pairs of texts in the set that
   are at least as similar. The bar fills to match, and the cosine similarity stays in small print.
-- **t-SNE is written by hand, without a maths library.** It is the exact version, which compares every pair: about
-  50 ms per set. It starts from the PCA layout, also written by hand, and uses no random numbers, so the map is the
+- **t-SNE is written by hand, without a maths library.** It is the exact version, which compares every pair: well
+  under a second per set. The step size is small (20) because with sets this small larger steps flung a few points
+  far off the map, and a test checks that no point ends up far from the rest. It starts from the PCA layout, also written by hand, and uses no random numbers, so the map is the
   same every time it is generated. It runs in the generator, so the page only draws the stored points.
 - **The tokenizer in .NET needed an offset.** The generator splits text with
   [Microsoft.ML.Tokenizers](https://www.nuget.org/packages/Microsoft.ML.Tokenizers), which returns the raw
@@ -116,9 +117,9 @@ Everything the page needs comes down to the browser on the first visit. Measured
   groups means little. Trust the list over the map.
 - **Only the texts in the sets.** You cannot type your own text, because that would need the model in the browser.
 - **Small sets on purpose.** Exact t-SNE compares every pair of texts: fine for a hundred, not for a hundred thousand.
-- **The Spanish and English map keeps the pairs, not the rest.** On the map 58 of the 64 sentences sit right next to
-  their translation (with PCA the two languages pulled apart). But each sentence's other close texts are spread
-  around, so only 29% of the neighbourhoods survive.
+- **Half of each neighbourhood is lost on the map.** Even with t-SNE, about half of each text's 5 closest texts are
+  not among its 5 closest points on the map. The pairs that matter most do survive: in the Spanish and English set
+  63 of the 64 sentences sit right next to their translation (with PCA the two languages pulled apart).
 
 ## Run it locally
 

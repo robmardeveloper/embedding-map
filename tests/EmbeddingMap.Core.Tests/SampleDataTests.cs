@@ -74,4 +74,17 @@ public class SampleDataTests
             items.Single(item => item.Text == "The train is late again.").Vector,
             items.Single(item => item.Text == "El tren llega tarde otra vez.").Vector) > 0.9);
     }
+
+    [Theory]
+    [InlineData("topics")]
+    [InlineData("languages")]
+    [InlineData("bookings")]
+    [InlineData("dotnet")]
+    public void No_point_is_flung_far_from_the_rest_of_the_map(string id)
+    {
+        // A sign of a t-SNE run that did not settle: a few points far out and the rest squeezed in the middle.
+        var radii = Load(id).Items.Select(item => Math.Sqrt((item.X * (double)item.X) + (item.Y * (double)item.Y))).Order().ToArray();
+
+        Assert.True(radii[^1] < 3 * radii[radii.Length / 2], $"The farthest point is {radii[^1] / radii[radii.Length / 2]:0.0} times the median distance.");
+    }
 }
