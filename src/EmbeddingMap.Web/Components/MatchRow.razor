@@ -2,6 +2,7 @@
 @using EmbeddingMap.Core
 
 <li class="match">
+    <span class="rank">@Rank</span>
     @if (OnClick.HasDelegate)
     {
         <button type="button" class="match-text" @onclick="OnClick">
@@ -12,20 +13,25 @@
     {
         <span class="match-text"><span class="swatch" style="background: @Color"></span>@Item.Text</span>
     }
-    <span class="bar" title="Similarity @Value. The bars compare the results with each other."><span style="width: @Width"></span></span>
-    <span class="score">@Value</span>
+    <span class="bar" title="@Title"><span style="width: @Width"></span></span>
+    <span class="top" title="@Title">Top @Top%</span>
+    <span class="score" title="Cosine similarity">@Value</span>
 </li>
 
 @code {
     [Parameter, EditorRequired]
     public required EmbeddedText Item { get; set; }
 
+    /// <summary>The position in the ranking, from 1.</summary>
+    [Parameter]
+    public int Rank { get; set; }
+
     [Parameter]
     public double Similarity { get; set; }
 
-    /// <summary>How much of the bar to fill, from 0 to 1. See <see cref="BarScale"/>.</summary>
-    [Parameter]
-    public double BarLength { get; set; }
+    /// <summary>Every pair of texts in the set, to say where this similarity stands among them.</summary>
+    [Parameter, EditorRequired]
+    public required PairScale Scale { get; set; }
 
     [Parameter, EditorRequired]
     public required string Color { get; set; }
@@ -33,7 +39,13 @@
     [Parameter]
     public EventCallback OnClick { get; set; }
 
+    private int Top => Scale.TopPercent(Similarity);
+
     private string Value => Similarity.ToString("0.00", CultureInfo.InvariantCulture);
 
-    private string Width => Math.Clamp(BarLength, 0, 1).ToString("0.###%", CultureInfo.InvariantCulture);
+    // The bar fills with the share of pairs that are less similar: full for the closest pairs in the set.
+    private string Width => (1 - Scale.ShareAtOrAbove(Similarity)).ToString("0.###%", CultureInfo.InvariantCulture);
+
+    private string Title =>
+        $"Among the {Scale.Pairs.ToString("N0", CultureInfo.InvariantCulture)} pairs of texts in this set, {Top}% are at least this similar. Cosine similarity {Value}.";
 }

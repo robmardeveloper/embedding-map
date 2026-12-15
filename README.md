@@ -28,21 +28,23 @@ There are four sets of 60 to 64 texts each, all written for this page:
 | Set | Texts | What to look for |
 | --- | ---: | --- |
 | Mixed topics | 64 | Animals, food, programming and travel form four clear groups. |
-| Spanish and English | 64 | The same 32 words in both languages. |
+| Spanish and English | 64 | The same 32 short sentences in both languages. |
 | Booking site messages | 60 | Six kinds of customer messages, mixed in Spanish and English. |
 | .NET and programming | 60 | Terms from web, data, testing, the C# language and tooling. |
 
 Measured on these sets:
 
-- **Meaning crosses languages.** For 55 of the 64 words the closest text is the translation. For 60 of them it is in
-  the top three.
+- **Meaning crosses languages.** For 63 of the 64 sentences the closest text is the translation. The one miss is
+  reasonable: "Lleva toda la semana lloviendo" lands next to "Mi gato odia la lluvia". Single words did worse (55 of
+  64), because a word alone has no context: "lento" sat closer to "leer" than to "slow".
 - **Wording matters less than meaning.** "No me ha llegado el email de la reserva" and "Falta la confirmación de mi
   reserva" share almost no words, yet their similarity is above 0.9.
 - **Clear topics separate well, close ones less so.** Of the five closest texts, 87% share the group in the mixed
   topics set. In the booking and .NET sets it is about half, because the groups overlap in meaning.
-- **The scores are squeezed together.** With this model even unrelated texts usually score above 0.7, and single
-  words often above 0.85. "doctor" and "médico" score 0.94, but "doctor" and "dog" still score 0.89. The order of the
-  results and the gap after the first ones say more than the number itself.
+- **The scores are squeezed together.** With this model even unrelated texts usually score above 0.7. In the Spanish
+  and English set half of the 2,016 pairs score above 0.78. "The train is late again" and its translation score 0.93,
+  and the same sentence with "The dog is sleeping on the sofa" still scores 0.71. Against all the pairs in the set,
+  every translation is in the top 8%, and half of them in the top 1%.
 
 ## How it works
 
@@ -63,9 +65,9 @@ Some decisions worth explaining:
 - **The map and the list use different numbers.** The map has to squeeze 384 numbers into two and keeps only part of
   the variation (between 11% and 19% depending on the set). The list of closest texts uses all 384. When they
   disagree, the list is right.
-- **The bars are relative, the numbers are not.** Bars from 0 to 1 would all look the same, since almost every score
-  falls between 0.7 and 0.95. So each bar stretches between the weakest and the strongest match for the selected
-  text, which makes a clear winner stand out. The number next to it is still the real similarity.
+- **Each result is placed among all the pairs of the set.** A raw 0.90 says little when almost every score falls
+  between 0.7 and 0.95. So each result shows its rank and "Top N%": the share of all pairs of texts in the set that
+  are at least as similar. The bar fills to match, and the cosine similarity stays in small print.
 - **PCA is written by hand, without a maths library.** The sets are small, so it works on the n×n matrix of products
   between texts and finds the two main directions by power iteration. A fixed starting vector keeps the map the same
   on every visit.
@@ -98,7 +100,7 @@ Everything the page needs comes down to the browser on the first visit. Measured
 - **One model.** The map shows what multilingual-e5-small thinks. A different model would give different numbers and
   a different map.
 - **The map is a sketch.** Two points can look close and be far apart in 384 dimensions. In the Spanish and English set
-  the map even splits the words by language, because that is the biggest difference it can show, while the list still
+  the map even splits the sentences by language, because that is the biggest difference it can show, while the list still
   finds the translation first.
 - **Only the texts in the sets.** You cannot type your own text, because that would need the model in the browser.
 - **Small sets on purpose.** PCA on the n×n matrix is fine for a hundred texts, not for a hundred thousand.

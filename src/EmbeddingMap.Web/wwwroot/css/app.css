@@ -57,13 +57,15 @@ button { font: inherit; }
 .panel-note { margin: 0.8rem 0 0; font-size: 0.8rem; color: #57606a; }
 
 .results { list-style: none; margin: 0.6rem 0 0; padding: 0; max-height: 26rem; overflow-y: auto; }
-.match { display: grid; grid-template-columns: minmax(0, 1fr) 4rem 2.5rem; gap: 0.5rem; align-items: center; padding: 0.25rem 0; border-bottom: 1px solid #eaeef2; font-size: 0.92rem; }
+.match { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) 3.5rem 4rem 2.2rem; gap: 0.5rem; align-items: center; padding: 0.25rem 0; border-bottom: 1px solid #eaeef2; font-size: 0.92rem; }
 .match-text { display: flex; align-items: baseline; gap: 0.4rem; text-align: left; overflow-wrap: anywhere; }
 button.match-text { border: none; background: none; padding: 0; cursor: pointer; color: inherit; }
 button.match-text:hover { text-decoration: underline; }
 .bar { height: 0.45rem; background: #eaeef2; border-radius: 1rem; overflow: hidden; }
 .bar span { display: block; height: 100%; background: #57606a; }
-.score { text-align: right; font-variant-numeric: tabular-nums; }
+.rank { color: #57606a; font-variant-numeric: tabular-nums; text-align: right; }
+.top { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.score { text-align: right; font-variant-numeric: tabular-nums; font-size: 0.78rem; color: #57606a; }
 
 .explain { margin-top: 1.5rem; max-width: 52rem; }
 .explain p { margin: 0.2rem 0 0.6rem; }
