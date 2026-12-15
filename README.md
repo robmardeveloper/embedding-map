@@ -1,5 +1,7 @@
 # Embedding map
 
+[![CI](https://github.com/robmardeveloper/embedding-map/actions/workflows/ci.yml/badge.svg)](https://github.com/robmardeveloper/embedding-map/actions/workflows/ci.yml)
+
 A web page that shows what an embedding is: the list of numbers a language model turns a text into, so that texts
 with similar meanings get similar numbers. Pick a set of texts and see them on a map, with similar meanings close
 together. Click one to see the five texts closest in meaning, or search the set by meaning. It runs entirely in the
