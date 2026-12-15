@@ -41,16 +41,16 @@ public class SampleDataTests
     }
 
     [Fact]
-    public void Most_words_have_their_translation_as_nearest_neighbor()
+    public void Most_sentences_have_their_translation_as_nearest_neighbor()
     {
-        // The set lists the English words first and then the same words in Spanish, in the same order.
+        // The set lists the English sentences first and then the same sentences in Spanish, in the same order.
         var vectors = Load("languages").Items.Select(item => item.Vector).ToArray();
         var half = vectors.Length / 2;
 
         var hits = Enumerable.Range(0, vectors.Length)
             .Count(i => Neighbors.Nearest(vectors, i, 1)[0].Index == (i < half ? i + half : i - half));
 
-        Assert.True(hits >= vectors.Length * 0.8, $"Only {hits} of {vectors.Length} words are next to their translation.");
+        Assert.True(hits >= vectors.Length * 0.9, $"Only {hits} of {vectors.Length} sentences are next to their translation.");
     }
 
     [Fact]
@@ -66,12 +66,12 @@ public class SampleDataTests
     }
 
     [Fact]
-    public void Dog_and_perro_are_very_similar()
+    public void A_sentence_and_its_translation_are_very_similar()
     {
         var items = Load("languages").Items;
 
         Assert.True(Similarity.Cosine(
-            items.Single(item => item.Text == "dog").Vector,
-            items.Single(item => item.Text == "perro").Vector) > 0.9);
+            items.Single(item => item.Text == "The train is late again.").Vector,
+            items.Single(item => item.Text == "El tren llega tarde otra vez.").Vector) > 0.9);
     }
 }
