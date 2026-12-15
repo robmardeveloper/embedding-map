@@ -50,27 +50,40 @@ Measured on these sets:
 
 The solution has three projects:
 
-- **`EmbeddingMap.Core`**, plain C# with no dependencies: cosine similarity, ranking the nearest texts, principal
-  component analysis (PCA) to go from 384 numbers to two, and fitting the points into the map.
+- **`EmbeddingMap.Core`**, plain C# with no dependencies: cosine similarity, ranking the nearest texts, t-SNE to go
+  from 384 numbers to two, a measure of how faithful the map is, and fitting the points into the map.
 - **`EmbeddingMap.Web`**, the Blazor WebAssembly page. It loads the precomputed numbers and calls Core. Zoom and drag
   are written in C# too. The only JavaScript is a one-line helper that reads where the map is on screen.
 - **`EmbeddingMap.Generator`**, a console tool that runs only on the developer's machine. It computes the embeddings
-  with [ONNX Runtime](https://onnxruntime.ai/) and writes the JSON files the page loads.
+  with [ONNX Runtime](https://onnxruntime.ai/), lays out the map and writes the JSON files the page loads.
 
 Some decisions worth explaining:
 
 - **The embeddings are computed ahead of time.** The model is 470 MB, far too big for a page that should load in
   seconds. The generator runs it once and saves 384 numbers per text, rounded to four decimals. Each set is about
   50 KB once compressed.
-- **The map and the list use different numbers.** The map has to squeeze 384 numbers into two and keeps only part of
-  the variation (between 11% and 19% depending on the set). The list of closest texts uses all 384. When they
-  disagree, the list is right.
+- **The map and the list use different numbers.** The map squeezes 384 numbers into two and cannot keep everything.
+  The list of closest texts uses all 384. When they disagree, the list is right.
+- **The map uses t-SNE, not PCA.** PCA keeps the two directions in which the texts differ most, but here those kept
+  only 11% to 19% of the variation, and points that looked close often were not. t-SNE instead tries to keep each
+  text next to its closest texts, which is what the map is for. Measured as the share of each text's 5 closest texts
+  that are also among its 5 closest points on the map:
+
+  | Set | PCA | t-SNE |
+  |---|---|---|
+  | Mixed topics | 42% | 60% |
+  | Booking site messages | 32% | 47% |
+  | .NET and programming | 26% | 47% |
+  | Spanish and English | 23% | 29% |
+
+  The page shows this figure for the set on screen. With t-SNE only the neighbourhoods mean something: the distance
+  between two groups and the size of a group do not.
 - **Each result is placed among all the pairs of the set.** A raw 0.90 says little when almost every score falls
   between 0.7 and 0.95. So each result shows its rank and "Top N%": the share of all pairs of texts in the set that
   are at least as similar. The bar fills to match, and the cosine similarity stays in small print.
-- **PCA is written by hand, without a maths library.** The sets are small, so it works on the n×n matrix of products
-  between texts and finds the two main directions by power iteration. A fixed starting vector keeps the map the same
-  on every visit.
+- **t-SNE is written by hand, without a maths library.** It is the exact version, which compares every pair: about
+  50 ms per set. It starts from the PCA layout, also written by hand, and uses no random numbers, so the map is the
+  same every time it is generated. It runs in the generator, so the page only draws the stored points.
 - **The tokenizer in .NET needed an offset.** The generator splits text with
   [Microsoft.ML.Tokenizers](https://www.nuget.org/packages/Microsoft.ML.Tokenizers), which returns the raw
   SentencePiece IDs. This model expects every ID shifted by one, as its original Python tokenizer does. Without the
@@ -99,11 +112,13 @@ Everything the page needs comes down to the browser on the first visit. Measured
 
 - **One model.** The map shows what multilingual-e5-small thinks. A different model would give different numbers and
   a different map.
-- **The map is a sketch.** Two points can look close and be far apart in 384 dimensions. In the Spanish and English set
-  the map even splits the sentences by language, because that is the biggest difference it can show, while the list still
-  finds the translation first.
+- **The map is a sketch.** Two points can look close and be far apart in 384 dimensions, and the distance between
+  groups means little. Trust the list over the map.
 - **Only the texts in the sets.** You cannot type your own text, because that would need the model in the browser.
-- **Small sets on purpose.** PCA on the n×n matrix is fine for a hundred texts, not for a hundred thousand.
+- **Small sets on purpose.** Exact t-SNE compares every pair of texts: fine for a hundred, not for a hundred thousand.
+- **The Spanish and English map keeps the pairs, not the rest.** On the map 58 of the 64 sentences sit right next to
+  their translation (with PCA the two languages pulled apart). But each sentence's other close texts are spread
+  around, so only 29% of the neighbourhoods survive.
 
 ## Run it locally
 

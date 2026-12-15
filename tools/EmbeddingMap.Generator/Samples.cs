@@ -44,7 +44,7 @@ internal static class Samples
             ]),
         ]),
 
-        new("languages", "Spanish and English", "The same short sentences in both languages. On the map the two languages drift apart, because that is the biggest difference the map can show. Now click a sentence: most of the time the closest text is its translation.",
+        new("languages", "Spanish and English", "The same short sentences in both languages. Click a sentence: almost always the closest text is its translation, on the map and in the list.",
         [
             ("English",
             [

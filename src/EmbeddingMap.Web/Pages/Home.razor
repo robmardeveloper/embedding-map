@@ -123,11 +123,11 @@ else
         </p>
         <h3>Why the map is only a sketch</h3>
         <p>
-            @index.Dimensions numbers cannot be drawn, so the page squeezes them into two with principal component
-            analysis (PCA). It keeps the two directions in which the texts differ the most and drops the rest. For this
-            set the map keeps @Percent(explainedVariance) of the variation. Two points can look close on the map and
-            still be far apart in @index.Dimensions dimensions. That is why the list of closest texts uses all the
-            numbers: trust the list over the map.
+            @index.Dimensions numbers cannot be drawn, so they are squeezed into two with t-SNE, a method that tries to
+            keep each text near its closest texts. It cannot keep them all: in this set, @Percent(neighborsKept) of
+            each text's 5 closest texts are also among its 5 closest points on the map. Distances between groups mean
+            little, and two points can look close and still be far apart in @index.Dimensions dimensions. That is why
+            the list of closest texts uses all the numbers: trust the list over the map.
         </p>
         <h3>Where do the numbers come from?</h3>
         <p>
@@ -160,7 +160,7 @@ else
     private float[][] vectors = [];
     private List<string> groups = [];
     private IReadOnlyList<Point2D>? map;
-    private double explainedVariance;
+    private double neighborsKept;
     private MapView? mapView;
     private string? error;
 
@@ -207,9 +207,9 @@ else
         pairScale = PairScale.Of(vectors);
         groups = [.. set.Items.Select(item => item.Group).Distinct()];
 
-        var pca = Pca.To2D(vectors);
-        map = MapLayout.Fit(pca.Points, MapView.Width, MapView.Height, 40);
-        explainedVariance = pca.ExplainedVariance;
+        IReadOnlyList<Point2D> points = [.. set.Items.Select(item => new Point2D(item.X, item.Y))];
+        map = MapLayout.Fit(points, MapView.Width, MapView.Height, 40);
+        neighborsKept = MapQuality.SharedNeighbors(vectors, points);
 
         selected = null;
         ranked = [];

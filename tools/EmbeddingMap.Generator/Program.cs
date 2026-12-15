@@ -21,8 +21,14 @@ var summaries = new List<SetSummary>();
 
 foreach (var sample in Samples.All)
 {
-    var items = sample.Groups
-        .SelectMany(group => group.Texts.Select(text => new EmbeddedText(text, group.Group, Round(embedder.Embed(text)))))
+    var embedded = sample.Groups
+        .SelectMany(group => group.Texts.Select(text => (Text: text, group.Group, Vector: Round(embedder.Embed(text)))))
+        .ToList();
+
+    // The map is laid out here, once, so the page does not have to: t-SNE keeps neighbours together better than PCA.
+    var points = Tsne.To2D([.. embedded.Select(e => e.Vector)]);
+    var items = embedded
+        .Select((e, i) => new EmbeddedText(e.Text, e.Group, e.Vector, (float)Math.Round(points[i].X, 3), (float)Math.Round(points[i].Y, 3)))
         .ToList();
 
     var set = new EmbeddingSet(sample.Id, sample.Name, sample.Description, items);
