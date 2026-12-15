@@ -33,11 +33,10 @@
                         @onclick="() => Click(index)" />
             }
 
-            @foreach (var index in LabelIndexes())
+            @foreach (var (index, spot) in Labels())
             {
                 <SvgLabel @key="index" Text="@Items[index].Text" CssClass="@(index == hovered ? "label hovered" : "label")"
-                          X="Points[index].X + (10 / scale)" Y="Points[index].Y + (4 / scale)"
-                          FontSize="13 / scale" StrokeWidth="4 / scale" />
+                          X="spot.X" Y="spot.Y" FontSize="13 / scale" StrokeWidth="4 / scale" />
             }
         </g>
     </svg>
@@ -114,6 +113,16 @@
         }
 
         return indexes.Distinct();
+    }
+
+    // Labels keep their size on screen at any zoom, so they are placed in screen units and then scaled back.
+    private IEnumerable<(int Index, Point2D Spot)> Labels()
+    {
+        var indexes = LabelIndexes().ToList();
+        var spots = LabelPlacer.Place(
+            [.. indexes.Select(i => new Point2D(Points[i].X * scale, Points[i].Y * scale))],
+            [.. indexes.Select(i => Items[i].Text.Length)]);
+        return indexes.Select((index, k) => (index, new Point2D(spots[k].X / scale, spots[k].Y / scale)));
     }
 
     private async Task Click(int index)

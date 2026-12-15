@@ -28,7 +28,7 @@ button { font: inherit; }
 .sets button.active, .modes button.active { background: #1f2328; border-color: #1f2328; color: white; }
 .set-description { color: #57606a; margin: 0.5rem 0 0.8rem; }
 
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1rem; align-items: start; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1rem; align-items: start; }
 @media (max-width: 60rem) { .layout { grid-template-columns: minmax(0, 1fr); } }
 
 .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; list-style: none; margin: 0 0 0.4rem; padding: 0; font-size: 0.9rem; }
@@ -56,8 +56,14 @@ button { font: inherit; }
 .panel-empty { color: #57606a; }
 .panel-note { margin: 0.8rem 0 0; font-size: 0.8rem; color: #57606a; }
 
-.results { list-style: none; margin: 0.6rem 0 0; padding: 0; max-height: 26rem; overflow-y: auto; }
-.match { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) 3.5rem 4rem 2.2rem; gap: 0.5rem; align-items: center; padding: 0.25rem 0; border-bottom: 1px solid #eaeef2; font-size: 0.92rem; }
+.results { list-style: none; margin: 0.6rem 0 0; padding: 0; max-height: 34rem; overflow-y: auto; }
+/* The text takes the whole width. The bar, the "Top N%" and the cosine go on a second line under it. */
+.match { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) 4rem 2.2rem; grid-template-areas: "rank text text text" ". bar top score"; column-gap: 0.5rem; row-gap: 0.15rem; align-items: center; padding: 0.35rem 0; border-bottom: 1px solid #eaeef2; font-size: 0.92rem; }
+.match .rank { grid-area: rank; }
+.match .match-text { grid-area: text; }
+.match .bar { grid-area: bar; }
+.match .top { grid-area: top; }
+.match .score { grid-area: score; }
 .match-text { display: flex; align-items: baseline; gap: 0.4rem; text-align: left; overflow-wrap: anywhere; }
 button.match-text { border: none; background: none; padding: 0; cursor: pointer; color: inherit; }
 button.match-text:hover { text-decoration: underline; }
