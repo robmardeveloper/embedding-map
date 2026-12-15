@@ -9,7 +9,7 @@ browser with Blazor WebAssembly.
 
 **Try it:** https://robmardeveloper.github.io/embedding-map/
 
-![Short phrases about four topics on the map. The phrase "a guided tour of the old town" is selected and linked to its five closest texts, all about travel](docs/screenshot.png)
+![Clicking a phrase about food in the mixed topics set links it to its five closest texts. Then, in the Spanish and English set, clicking "They live in a big house by the river." puts its translation first, in the top 1% of pairs, while the next match is only in the top 22%](docs/demo.gif)
 
 ## What it shows
 
