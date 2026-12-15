@@ -145,6 +145,7 @@ else
     of the course <a href="https://github.com/rohitg00/ai-engineering-from-scratch">AI Engineering from Scratch</a> (MIT).
     Embeddings by <a href="https://huggingface.co/intfloat/multilingual-e5-small">multilingual-e5-small</a> (MIT).
     Built with Blazor WebAssembly.
+    <a href="https://github.com/robmardeveloper/embedding-map">Source on GitHub</a>.
 </footer>
 
 @code {
@@ -175,7 +176,7 @@ else
             index = await Http.GetFromJsonAsync("data/index.json", EmbeddingJsonContext.Default.SetIndex);
             await LoadSet(index!.Sets[0].Id);
         }
-        catch (HttpRequestException)
+        catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException)
         {
             error = "The data could not be loaded. Try reloading the page.";
         }
@@ -185,10 +186,22 @@ else
     {
         if (!cache.TryGetValue(id, out var loaded))
         {
-            loaded = (await Http.GetFromJsonAsync($"data/{id}.json", EmbeddingJsonContext.Default.EmbeddingSet))!;
+            try
+            {
+                loaded = await Http.GetFromJsonAsync($"data/{id}.json", EmbeddingJsonContext.Default.EmbeddingSet)
+                    ?? throw new System.Text.Json.JsonException($"data/{id}.json is empty.");
+            }
+            catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException)
+            {
+                // Keep showing the set that was already loaded.
+                error = "This set could not be loaded. Try again, or reload the page.";
+                return;
+            }
+
             cache[id] = loaded;
         }
 
+        error = null;
         set = loaded;
         vectors = [.. set.Items.Select(item => item.Vector)];
         groups = [.. set.Items.Select(item => item.Group).Distinct()];
